@@ -9,6 +9,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - LiteLLM now ships with an empty model registry — no models are pre-configured. Register the providers you want in `config/litellm_config.yaml` or the LiteLLM UI.
 
+## [0.4.1] - Unreleased
+
+### Added
+- `n8n.encryptionKey` Helm value, passed to the main n8n pod and the queue-mode workers. Existing installs that set it must reuse the key n8n already generated.
+- `postgresql.podSecurityContext` Helm value.
+
+### Fixed
+- Helm: the bundled PostgreSQL crashed on startup because the image needs root to switch users and the chart drops all capabilities. It now runs directly as the unprivileged `postgres` user. Data stays in the same place on the volume.
+- Helm: n8n queue-mode workers exited because no encryption key was set. Queue mode now requires `n8n.encryptionKey`.
+- Helm: `litellm.enabled: false` still required the LiteLLM keys, and left Open WebUI, Ingress and the install notes pointing at a missing service.
+- Docker Compose: the n8n editor did not load on `http://localhost:5678` because it was hard-wired to the `/n8n/` sub-path. It is now served at the root; set `N8N_PATH`, `N8N_EDITOR_BASE_URL` and `N8N_WEBHOOK_URL` in `.env` to use a sub-path behind a reverse proxy.
+- `.env` is now ignored by git.
+
 ## [0.1.3] - 2026-04-26
 
 ### Added

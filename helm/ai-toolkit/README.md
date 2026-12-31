@@ -49,8 +49,8 @@ helm install ai-toolkit oci://ghcr.io/wa91h/charts/ai-toolkit \
 
 | Parameter | Description | Default |
 |---|---|---|
-| `litellm.masterKey` | LiteLLM master API key (required) | `""` |
-| `litellm.saltKey` | LiteLLM salt key for hashing (required) | `""` |
+| `litellm.masterKey` | LiteLLM master API key (required when `litellm.enabled`) | `""` |
+| `litellm.saltKey` | LiteLLM salt key for hashing (required when `litellm.enabled`) | `""` |
 | `litellm.extraModels` | Raw `model_list` YAML appended to the LiteLLM config | `""` |
 | `litellm.extraEnv` | Extra env vars for the LiteLLM container (e.g. provider API keys) | `[]` |
 | `litellm.image.tag` | Image tag | `main-stable` |
@@ -64,10 +64,32 @@ helm install ai-toolkit oci://ghcr.io/wa91h/charts/ai-toolkit \
 | `n8n.replicaCount` | Number of replicas | `1` |
 | `n8n.image.tag` | Image tag | `latest` |
 | `n8n.timezone` | IANA timezone for workflow scheduling | `UTC` |
+| `n8n.encryptionKey` | Key encrypting stored credentials (required in queue mode, see below) | `""` |
+| `n8n.queueMode.enabled` | Run executions in separate worker pods (needs Redis) | `false` |
 | `n8n.persistence.enabled` | Enable persistent storage | `true` |
 | `n8n.persistence.size` | PVC size | `1Gi` |
 | `n8n.resources` | CPU/memory resource requests and limits | see values.yaml |
 | `n8n.service.port` | Service port | `5678` |
+
+#### Queue mode
+
+Workers must share the main pod's encryption key, so `n8n.encryptionKey` is required:
+
+```yaml
+redis:
+  enabled: true
+
+n8n:
+  encryptionKey: ...   # new install: openssl rand -hex 32
+  queueMode:
+    enabled: true
+```
+
+If n8n is already running, reuse the key it generated on first start. n8n refuses to start with a different one:
+
+```bash
+kubectl exec deploy/ai-toolkit-n8n -n ai-toolkit -- cat /home/node/.n8n/config
+```
 
 ### Open WebUI
 
@@ -88,6 +110,7 @@ helm install ai-toolkit oci://ghcr.io/wa91h/charts/ai-toolkit \
 | `postgresql.auth.username` | Database username | `postgres` |
 | `postgresql.auth.password` | Database password (required) | `""` |
 | `postgresql.image.tag` | PostgreSQL image tag | `16-alpine` |
+| `postgresql.podSecurityContext` | Pod security settings. UID/GID 70 is for Alpine images; use 999 with Debian-based tags | see values.yaml |
 | `postgresql.persistence.enabled` | Enable persistent storage | `true` |
 | `postgresql.persistence.size` | PVC size | `5Gi` |
 

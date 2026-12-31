@@ -179,7 +179,11 @@ n8n:
 
 openwebui:
   enabled: false   # skip Open WebUI if you use a different frontend
+
+litellm:
+  enabled: false   # masterKey / saltKey are then not needed
 ```
+If you disable LiteLLM but keep Open WebUI, point it at your own endpoint by setting `OPENAI_API_BASE_URL` in `openwebui.extraEnv`.
 
 **Upgrade / uninstall**
 ```bash
@@ -296,6 +300,9 @@ docker compose logs -f litellm
 
 **n8n can't connect to the database**
 The `POSTGRES_USER` and `POSTGRES_PASSWORD` in `.env` must match what was used when the `postgres-data` volume was first created. If they changed, reset the volume or revert the credentials.
+
+**n8n behind a reverse proxy sub-path**
+n8n is served at the root of `http://localhost:5678`. If a reverse proxy publishes it under a sub-path such as `/n8n/` and strips that prefix, set `N8N_PATH`, `N8N_EDITOR_BASE_URL` and `N8N_WEBHOOK_URL` in `.env` (examples in `.env.dist`).
 
 **Port already in use**
 Change the host-side port in `docker-compose.yml`, e.g. `"4001:4000"` for LiteLLM.

@@ -70,12 +70,14 @@ services:
     environment:
       - GENERIC_TIMEZONE=${TZ}
       - TZ=${TZ}
-      - N8N_PATH=/n8n/
+      # Served at the root by default. Behind a reverse proxy that strips a
+      # sub-path, override these three in .env (see .env.dist).
+      - N8N_PATH=${N8N_PATH:-/}
       - N8N_HOST=localhost
       - N8N_PORT=5678
       - N8N_PROTOCOL=http
-      - N8N_EDITOR_BASE_URL=http://localhost:5678
-      - WEBHOOK_URL=http://localhost:5678/n8n/
+      - N8N_EDITOR_BASE_URL=${N8N_EDITOR_BASE_URL:-http://localhost:5678/}
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678/}
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
       - N8N_RUNNERS_ENABLED=true
       - N8N_SECURE_COOKIE=false

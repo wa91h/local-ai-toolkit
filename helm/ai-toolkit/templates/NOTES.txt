@@ -2,28 +2,40 @@ AI Toolkit has been deployed!
 
 Services:
 {{- if .Values.ingress.enabled }}
-  {{- if .Values.ingress.hosts.litellm }}
+  {{- if and .Values.litellm.enabled .Values.ingress.hosts.litellm }}
   LiteLLM:    http{{ if .Values.ingress.tls }}s{{ end }}://{{ .Values.ingress.hosts.litellm }}
   LiteLLM UI: http{{ if .Values.ingress.tls }}s{{ end }}://{{ .Values.ingress.hosts.litellm }}/ui
   {{- end }}
-  {{- if .Values.ingress.hosts.n8n }}
+  {{- if and .Values.n8n.enabled .Values.ingress.hosts.n8n }}
   n8n:        http{{ if .Values.ingress.tls }}s{{ end }}://{{ .Values.ingress.hosts.n8n }}
   {{- end }}
-  {{- if .Values.ingress.hosts.openwebui }}
+  {{- if and .Values.openwebui.enabled .Values.ingress.hosts.openwebui }}
   Open WebUI: http{{ if .Values.ingress.tls }}s{{ end }}://{{ .Values.ingress.hosts.openwebui }}
   {{- end }}
 {{- else }}
   Use port-forward to access services locally:
 
+{{- if .Values.litellm.enabled }}
   kubectl port-forward svc/{{ include "ai-toolkit.fullname" . }}-litellm 4000:{{ .Values.litellm.service.port }} -n {{ .Release.Namespace }}
+{{- end }}
+{{- if .Values.n8n.enabled }}
   kubectl port-forward svc/{{ include "ai-toolkit.fullname" . }}-n8n 5678:{{ .Values.n8n.service.port }} -n {{ .Release.Namespace }}
+{{- end }}
+{{- if .Values.openwebui.enabled }}
   kubectl port-forward svc/{{ include "ai-toolkit.fullname" . }}-openwebui 3000:{{ .Values.openwebui.service.port }} -n {{ .Release.Namespace }}
+{{- end }}
 
   Then open:
+{{- if .Values.litellm.enabled }}
     LiteLLM:    http://localhost:4000
     LiteLLM UI: http://localhost:4000/ui
+{{- end }}
+{{- if .Values.n8n.enabled }}
     n8n:        http://localhost:5678
+{{- end }}
+{{- if .Values.openwebui.enabled }}
     Open WebUI: http://localhost:3000
+{{- end }}
 {{- end }}
 
 Check pod health:

@@ -18,6 +18,10 @@ spec:
         {{- include "ai-toolkit.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: postgresql
     spec:
+      {{- with .Values.postgresql.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: postgresql
           image: "{{ .Values.postgresql.image.repository }}:{{ .Values.postgresql.image.tag }}"
@@ -36,10 +40,13 @@ spec:
                 secretKeyRef:
                   name: {{ include "ai-toolkit.secretName" . }}
                   key: postgres-password
+            # A sub-directory, not the mount itself: an unprivileged initdb must
+            # own its data directory, and the volume root belongs to root.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
           volumeMounts:
             - name: data
               mountPath: /var/lib/postgresql/data
-              subPath: pgdata
             - name: initdb
               mountPath: /docker-entrypoint-initdb.d/init_db.sh
               subPath: init_db.sh
