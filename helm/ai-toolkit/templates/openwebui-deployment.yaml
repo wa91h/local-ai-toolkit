@@ -27,6 +27,7 @@ spec:
               containerPort: 8080
               protocol: TCP
           env:
+            {{- if .Values.litellm.enabled }}
             # Direct connection to LiteLLM (OpenAI-compatible). Only the host is
             # wired in — no API key. Create a LiteLLM virtual key in the LiteLLM
             # UI (/ui) and add it under Open WebUI → Settings → Connections.
@@ -35,6 +36,7 @@ spec:
               value: "true"
             - name: OPENAI_API_BASE_URL
               value: "http://{{ include "ai-toolkit.fullname" . }}-litellm:{{ .Values.litellm.service.port }}"
+            {{- end }}
             {{- with .Values.openwebui.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}

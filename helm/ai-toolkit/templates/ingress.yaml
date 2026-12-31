@@ -18,7 +18,7 @@ spec:
     {{- toYaml .Values.ingress.tls | nindent 4 }}
   {{- end }}
   rules:
-    {{- if .Values.ingress.hosts.litellm }}
+    {{- if and .Values.litellm.enabled .Values.ingress.hosts.litellm }}
     - host: {{ .Values.ingress.hosts.litellm | quote }}
       http:
         paths:
@@ -30,7 +30,7 @@ spec:
                 port:
                   number: {{ .Values.litellm.service.port }}
     {{- end }}
-    {{- if .Values.ingress.hosts.n8n }}
+    {{- if and .Values.n8n.enabled .Values.ingress.hosts.n8n }}
     - host: {{ .Values.ingress.hosts.n8n | quote }}
       http:
         paths:
@@ -42,7 +42,7 @@ spec:
                 port:
                   number: {{ .Values.n8n.service.port }}
     {{- end }}
-    {{- if .Values.ingress.hosts.openwebui }}
+    {{- if and .Values.openwebui.enabled .Values.ingress.hosts.openwebui }}
     - host: {{ .Values.ingress.hosts.openwebui | quote }}
       http:
         paths:

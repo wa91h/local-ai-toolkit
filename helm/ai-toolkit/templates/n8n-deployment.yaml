@@ -39,6 +39,13 @@ spec:
               value: "true"
             - name: N8N_SECURE_COOKIE
               value: "false"
+            {{- if .Values.n8n.encryptionKey }}
+            - name: N8N_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "ai-toolkit.secretName" . }}
+                  key: n8n-encryption-key
+            {{- end }}
             - name: DB_TYPE
               value: postgresdb
             - name: DB_POSTGRESDB_DATABASE

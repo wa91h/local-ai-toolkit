@@ -37,6 +37,13 @@ spec:
               value: "true"
             - name: N8N_RUNNERS_ENABLED
               value: "true"
+            {{- if .Values.n8n.encryptionKey }}
+            - name: N8N_ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "ai-toolkit.secretName" . }}
+                  key: n8n-encryption-key
+            {{- end }}
             - name: EXECUTIONS_MODE
               value: queue
             - name: QUEUE_BULL_REDIS_HOST

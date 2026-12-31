@@ -87,6 +87,17 @@ postgresql:
       cpu: 1000m
       memory: 1Gi
 
+  # Pod-level security settings. PostgreSQL runs directly as the image's
+  # unprivileged "postgres" user, so it never needs root or any capability.
+  # UID/GID 70 is that user in the Alpine images; the Debian-based tags
+  # (e.g. "16") use 999 — change all three IDs if you switch.
+  podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 70
+    runAsGroup: 70
+    fsGroup: 70
+    fsGroupChangePolicy: OnRootMismatch
+
   # Container-level security settings applied to the PostgreSQL pod.
   # allowPrivilegeEscalation: false — prevents the process from gaining more
   #   privileges than its parent (blocks sudo / setuid binaries).
@@ -131,6 +142,8 @@ externalDatabase:
 
 litellm:
   # Set to false to skip deploying LiteLLM (e.g. if you run it outside the cluster).
+  # masterKey and saltKey are then not needed, and Open WebUI is no longer pointed
+  # at LiteLLM: set OPENAI_API_BASE_URL through openwebui.extraEnv instead.
   enabled: true
 
   image:
@@ -140,13 +153,13 @@ litellm:
     tag: main-stable
     pullPolicy: IfNotPresent
 
-  # REQUIRED. Used to authenticate every API call to LiteLLM.
+  # REQUIRED when litellm.enabled is true. Authenticates every API call to LiteLLM.
   # Must start with "sk-". Generate with: openssl rand -hex 16 | sed 's/^/sk-/'
   # Used as the Bearer token: Authorization: Bearer <masterKey>
-  # Open WebUI is automatically configured to use this key.
   masterKey: ""
 
-  # REQUIRED. Internal salt for LiteLLM's key hashing. Must start with "sk-".
+  # REQUIRED when litellm.enabled is true. Internal salt for LiteLLM's key
+  # hashing. Must start with "sk-".
   # Generate separately from masterKey: openssl rand -hex 16 | sed 's/^/sk-/'
   # Never share or reuse this value across deployments.
   saltKey: ""
@@ -224,6 +237,16 @@ n8n:
     tag: latest
     pullPolicy: IfNotPresent
 
+  # Key n8n uses to encrypt stored credentials. REQUIRED when queueMode.enabled
+  # is true: the main pod and every worker must share the same key.
+  #
+  # New install: generate one with  openssl rand -hex 32
+  # Existing install: n8n already generated a key on first start. Reuse it, as
+  # n8n refuses to start if this value differs from the stored one. Read it with:
+  #   kubectl exec deploy/<release>-n8n -- cat /home/node/.n8n/config
+  # Back this key up: without it, saved credentials cannot be decrypted.
+  encryptionKey: ""
+
   service:
     # ClusterIP is recommended — expose via Ingress for external access.
     type: ClusterIP
@@ -283,6 +306,7 @@ n8n:
   #
   # Requirements:
   #   - A Redis instance (deploy via redis.* below, or point at externalRedis.*)
+  #   - n8n.encryptionKey set, so workers can decrypt credentials
   #   - The main n8n pod and worker pods share the same PostgreSQL database
   #
   # When enabled:
