@@ -65,6 +65,8 @@ helm install ai-toolkit ai-toolkit/ai-toolkit \
 | `litellm.saltKey` | LiteLLM salt key for hashing (required when `litellm.enabled`) | `""` |
 | `litellm.extraModels` | Raw `model_list` YAML appended to the LiteLLM config | `""` |
 | `litellm.extraEnv` | Extra env vars for the LiteLLM container (e.g. provider API keys) | `[]` |
+| `litellm.logLevel` | `INFO`, `DEBUG` or `ERROR`. `DEBUG` also logs prompts | `INFO` |
+| `litellm.storePrompts` | Save the text of prompts and answers in PostgreSQL | `false` |
 | `litellm.image.tag` | Image tag | `main-stable` |
 | `litellm.resources` | CPU/memory resource requests and limits | see values.yaml |
 | `litellm.service.port` | Service port | `4000` |
