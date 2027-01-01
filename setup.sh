@@ -134,6 +134,13 @@ if is_unset "$(get TZ)"; then
   put TZ "$(local_timezone)"
 fi
 
+# Before 0.5.1 every service was open to the whole network.
+now_local_only=false
+if [ -z "$(get BIND_ADDRESS)" ]; then
+  put BIND_ADDRESS 127.0.0.1
+  now_local_only=true
+fi
+
 if enabled openwebui && ! enabled litellm; then
   die "Open WebUI needs LiteLLM. Add litellm to COMPOSE_PROFILES in .env, or remove openwebui."
 fi
@@ -143,9 +150,12 @@ if ! $START; then
   exit 0
 fi
 
-LITELLM_URL="http://localhost:$(port LITELLM_PORT 4000)"
-N8N_URL="http://localhost:$(port N8N_PORT 5678)"
-OPENWEBUI_URL="http://localhost:$(port OPENWEBUI_PORT 3000)"
+# A service bound to one specific address does not answer on localhost.
+HOST=localhost
+case "$(get BIND_ADDRESS)" in '' | 127.0.0.1 | 0.0.0.0) ;; *) HOST=$(get BIND_ADDRESS) ;; esac
+LITELLM_URL="http://$HOST:$(port LITELLM_PORT 4000)"
+N8N_URL="http://$HOST:$(port N8N_PORT 5678)"
+OPENWEBUI_URL="http://$HOST:$(port OPENWEBUI_PORT 3000)"
 
 # ── 3. Start ─────────────────────────────────────────────────────────────────
 
@@ -275,6 +285,11 @@ fi
 if enabled litellm; then
   say "  Models       $LITELLM_URL/ui"
   say "               Log in as admin. The password is LITELLM_MASTER_KEY in .env."
+fi
+if $now_local_only; then
+  say ""
+  say "Changed: the services now only answer on this computer. To use them from other"
+  say "devices on your network, set BIND_ADDRESS=0.0.0.0 in .env and run ./setup.sh again."
 fi
 if $paste_key; then
   say ""

@@ -164,6 +164,13 @@ litellm:
   # Never share or reuse this value across deployments.
   saltKey: ""
 
+  # Log level: INFO, DEBUG or ERROR. DEBUG also writes prompts to the logs.
+  logLevel: INFO
+
+  # true saves the text of every prompt and answer in PostgreSQL, readable by
+  # LiteLLM admins. Useful for debugging, off by default for privacy.
+  storePrompts: false
+
   service:
     # ClusterIP: only reachable inside the cluster (use Ingress or port-forward).
     # LoadBalancer: exposes a public IP (suitable for cloud environments).
@@ -191,8 +198,8 @@ litellm:
   # Accepts the same structure as a Kubernetes env[] entry.
   # Example:
   #   extraEnv:
-  #     - name: LITELLM_LOG
-  #       value: DEBUG
+  #     - name: OPENAI_API_KEY
+  #       value: sk-...
   #     - name: SOME_SECRET
   #       valueFrom:
   #         secretKeyRef:

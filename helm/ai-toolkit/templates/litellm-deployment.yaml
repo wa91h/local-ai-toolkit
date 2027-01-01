@@ -14,6 +14,9 @@ spec:
       app.kubernetes.io/component: litellm
   template:
     metadata:
+      annotations:
+        # Restarts LiteLLM when its config changes; it only reads it on startup.
+        checksum/config: {{ include (print $.Template.BasePath "/litellm-configmap.yaml") . | sha256sum }}
       labels:
         {{- include "ai-toolkit.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: litellm
@@ -22,12 +25,14 @@ spec:
         - name: litellm
           image: "{{ .Values.litellm.image.repository }}:{{ .Values.litellm.image.tag }}"
           imagePullPolicy: {{ .Values.litellm.image.pullPolicy }}
-          args: ["--config", "/app/config.yaml", "--detailed_debug"]
+          args: ["--config", "/app/config.yaml"]
           ports:
             - name: http
               containerPort: 4000
               protocol: TCP
           env:
+            - name: LITELLM_LOG
+              value: {{ .Values.litellm.logLevel | quote }}
             - name: LITELLM_MASTER_KEY
               valueFrom:
                 secretKeyRef:

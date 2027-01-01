@@ -2,8 +2,8 @@ apiVersion: v2
 name: ai-toolkit
 description: Self-hosted AI stack — LiteLLM gateway, n8n automation, and Open WebUI backed by PostgreSQL
 type: application
-version: 0.5.0
-appVersion: "0.5.0"
+version: 0.5.1
+appVersion: "0.5.1"
 home: https://github.com/wa91h/local-ai-toolkit
 sources:
   - https://github.com/wa91h/local-ai-toolkit
@@ -20,9 +20,9 @@ maintainers:
 annotations:
   artifacthub.io/license: MIT
   artifacthub.io/changes: |
-    - kind: added
-      description: "openwebui.litellmKey connects Open WebUI to LiteLLM automatically with a limited key"
-    - kind: changed
-      description: "Install notes now explain the remaining steps when no model or key is configured"
+    - kind: security
+      description: "LiteLLM no longer saves the text of prompts and answers by default (litellm.storePrompts)"
+    - kind: security
+      description: "LiteLLM no longer runs in debug mode, which wrote prompts to the logs (litellm.logLevel)"
     - kind: fixed
-      description: "README install instructions pointed to an OCI registry where the chart is not published"
+      description: "LiteLLM restarts when its configuration changes"

@@ -32,15 +32,17 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "${LITELLM_PORT:-4000}:4000"
+      - "${BIND_ADDRESS:-127.0.0.1}:${LITELLM_PORT:-4000}:4000"
     environment:
       - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY:?is empty in .env - run ./setup.sh to generate it}
       - LITELLM_SALT_KEY=${LITELLM_SALT_KEY:?is empty in .env - run ./setup.sh to generate it}
       - STORE_MODEL_IN_DB=True
+      # DEBUG also writes prompts to the logs.
+      - LITELLM_LOG=${LITELLM_LOG:-INFO}
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/litellm
     volumes:
       - ./config/litellm_config.yaml:/app/config.yaml
-    command: --config /app/config.yaml --detailed_debug
+    command: --config /app/config.yaml
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:4000/health/liveliness')\""]
       interval: 30s
@@ -62,7 +64,7 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "${N8N_PORT:-5678}:5678"
+      - "${BIND_ADDRESS:-127.0.0.1}:${N8N_PORT:-5678}:5678"
     environment:
       - GENERIC_TIMEZONE=${TZ}
       - TZ=${TZ}
@@ -132,7 +134,7 @@ services:
       openwebui-key:
         condition: service_completed_successfully
     ports:
-      - "${OPENWEBUI_PORT:-3000}:8080"
+      - "${BIND_ADDRESS:-127.0.0.1}:${OPENWEBUI_PORT:-3000}:8080"
     environment:
       # Direct connection to LiteLLM (OpenAI-compatible), using the limited key
       # created by the openwebui-key service. The LiteLLM master key is

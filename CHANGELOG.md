@@ -9,7 +9,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - LiteLLM now ships with an empty model registry — no models are pre-configured. Register the providers you want in `config/litellm_config.yaml` or the LiteLLM UI.
 
-## [0.5.0] - Unreleased
+## [0.5.1] - Unreleased
+
+### Security and privacy
+- Docker Compose: the services only answer on your own computer. They were open to the whole network. Set `BIND_ADDRESS=0.0.0.0` in `.env` to allow other devices.
+- LiteLLM no longer saves the text of prompts and answers in PostgreSQL. Opt in with `store_prompts_in_spend_logs` (Docker Compose) or `litellm.storePrompts` (Helm).
+- LiteLLM no longer runs in debug mode, which wrote prompts to the logs and over a thousand lines at startup. Opt in with `LITELLM_LOG=DEBUG` (Docker Compose) or `litellm.logLevel` (Helm).
+
+### Fixed
+- Helm: LiteLLM restarts when its configuration changes. Before, changes were only picked up after a manual restart.
+
+### Upgrading
+- Run `./setup.sh`. If you use the toolkit from other devices, or through a reverse proxy running in a container, read `docs/configuration.md` first.
+- Text saved by versions 0.4.0 to 0.5.0 stays in the database until you erase it: see "Prompts and logs" in `docs/configuration.md`.
+
+## [0.5.0] - 2027-01-01
 
 ### Added
 - `./setup.sh`: one command that generates all secrets, starts the stack, and connects and tests a first model.

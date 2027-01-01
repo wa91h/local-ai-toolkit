@@ -13,6 +13,6 @@ data:
       {{- else }} []
       {{- end }}
     general_settings:
-      store_model_in_db: true       # Logs model name in spend/activity logs
-      store_prompts_in_spend_logs: true # Saves prompt text for debugging
+      store_model_in_db: true # Keeps models added in the dashboard
+      store_prompts_in_spend_logs: {{ .Values.litellm.storePrompts }}
 {{- end }}
