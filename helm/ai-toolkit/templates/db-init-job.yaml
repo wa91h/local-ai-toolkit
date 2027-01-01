@@ -20,7 +20,7 @@ spec:
       restartPolicy: OnFailure
       containers:
         - name: db-init
-          image: postgres:16-alpine
+          image: "{{ .Values.postgresql.image.repository }}:{{ .Values.postgresql.image.tag }}"
           command:
             - sh
             - -c

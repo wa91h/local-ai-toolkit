@@ -21,7 +21,7 @@ fullnameOverride: ""
 timezone: UTC
 
 # ─── PostgreSQL ──────────────────────────────────────────────────────────────
-# A single PostgreSQL 16 instance shared by LiteLLM and n8n.
+# A single PostgreSQL 19 instance shared by LiteLLM and n8n.
 # The initdbScript runs once on first volume creation and creates the
 # service-specific databases (n8n, litellm) inside the instance.
 #
@@ -37,9 +37,10 @@ postgresql:
 
   image:
     repository: postgres
-    # Pinned to 16-alpine to match the Docker Compose setup.
-    # Upgrade by changing the tag — no other changes needed.
-    tag: "16-alpine"
+    # Follows the bug-fix releases of one major version, like Docker Compose.
+    # PostgreSQL cannot read data created by another major version: to keep a
+    # database created by chart 0.5.1 or older, set this to "16-alpine".
+    tag: "19-alpine"
     # IfNotPresent: use cached image if available (good for production).
     # Always: always pull (useful when using mutable tags like "latest").
     pullPolicy: IfNotPresent
@@ -91,7 +92,7 @@ postgresql:
   # Pod-level security settings. PostgreSQL runs directly as the image's
   # unprivileged "postgres" user, so it never needs root or any capability.
   # UID/GID 70 is that user in the Alpine images; the Debian-based tags
-  # (e.g. "16") use 999 — change all three IDs if you switch.
+  # (e.g. "19") use 999 — change all three IDs if you switch.
   podSecurityContext:
     runAsNonRoot: true
     runAsUser: 70
@@ -148,9 +149,8 @@ litellm:
 
   image:
     repository: docker.litellm.ai/berriai/litellm
-    # "main-stable" tracks the latest stable release.
-    # Pin to a specific version (e.g. "v1.40.0") for reproducible deploys.
-    tag: main-stable
+    # Pinned to the version this chart was tested with.
+    tag: v1.116.0
     pullPolicy: IfNotPresent
 
   # REQUIRED when litellm.enabled is true. Authenticates every API call to LiteLLM.
@@ -239,9 +239,8 @@ n8n:
 
   image:
     repository: docker.n8n.io/n8nio/n8n
-    # "latest" always pulls the newest n8n release.
-    # For production, pin to a specific version: e.g. "1.45.0"
-    tag: latest
+    # Pinned to the version this chart was tested with.
+    tag: "3.7.9"
     pullPolicy: IfNotPresent
 
   # Key n8n uses to encrypt stored credentials. REQUIRED when queueMode.enabled
@@ -425,9 +424,8 @@ openwebui:
 
   image:
     repository: ghcr.io/open-webui/open-webui
-    # "main" tracks the latest build. Pin to a release tag for stability:
-    # e.g. "v0.3.10"
-    tag: main
+    # Pinned to the version this chart was tested with.
+    tag: v0.14.3
     pullPolicy: IfNotPresent
 
   service:
