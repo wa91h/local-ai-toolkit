@@ -8,6 +8,14 @@ Start with `docker compose ps` and `docker compose logs <service>`.
 2. Refresh the chat page.
 3. If you upgraded from 0.4.x or changed `OPENWEBUI_API_KEY`, Open WebUI still uses its old connection. Open **Settings → Connections**, edit `http://litellm:4000`, and paste `OPENWEBUI_API_KEY` from `.env` as the key.
 
+## I can't open it from another device
+
+The services only answer on your own computer by default. See [Network access](configuration.md#network-access).
+
+## A reverse proxy in another container gets no answer
+
+Ports are bound to `127.0.0.1`, which other containers cannot reach. Put the proxy on the project's network and use `http://openwebui:8080`, `http://litellm:4000` or `http://n8n:5678` (see [Connect another container](configuration.md#connect-another-container)).
+
 ## Port already in use
 
 Change `LITELLM_PORT`, `N8N_PORT` or `OPENWEBUI_PORT` in `.env`, then run `./setup.sh` again.

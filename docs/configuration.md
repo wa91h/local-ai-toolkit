@@ -33,6 +33,14 @@ COMPOSE_PROFILES=litellm                 # gateway only
 ```
 PostgreSQL always runs. Open WebUI needs LiteLLM.
 
+## Network access
+
+The services only answer on your own computer. To reach them from other devices on your network, set this in `.env` and run `./setup.sh`:
+```dotenv
+BIND_ADDRESS=0.0.0.0
+```
+There is no HTTPS by default, so passwords and chats then cross your network unencrypted. Create your Open WebUI and n8n accounts first: each gives the admin role to its first visitor.
+
 ## Ports
 
 Change `LITELLM_PORT`, `N8N_PORT` or `OPENWEBUI_PORT` in `.env`.
@@ -58,6 +66,24 @@ services:
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
 ```
+
+## Prompts and logs
+
+LiteLLM records usage (model, tokens, cost), but not the text of prompts and answers. To debug a problem you can turn these on, in `.env` and `config/litellm_config.yaml`:
+
+| Setting | Effect |
+| --- | --- |
+| `LITELLM_LOG=DEBUG` | Detailed logs, **including prompts** |
+| `store_prompts_in_spend_logs: true` | Saves prompts and answers in PostgreSQL, readable by LiteLLM admins |
+
+Then run `docker compose up -d --force-recreate litellm`. Turn them off again the same way.
+
+Versions 0.4.0 to 0.5.0 saved this text by default. To erase what was saved and keep the usage figures:
+```bash
+docker compose exec postgres psql -U postgres -d litellm -c \
+  "UPDATE \"LiteLLM_SpendLogs\" SET messages = '{}', response = '{}', proxy_server_request = '{}';"
+```
+Replace `postgres` after `-U` if you changed `POSTGRES_USER`. This cannot be undone. Chat history in Open WebUI is stored separately and is not affected.
 
 ## Open WebUI's key
 

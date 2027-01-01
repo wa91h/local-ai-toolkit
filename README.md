@@ -65,4 +65,6 @@ Open WebUI gets its own limited LiteLLM key automatically. It can call models bu
 - [Production checklist](docs/production.md)
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-> **⚠️ For local use and trusted networks.** There is no HTTPS and no backup by default, and the ports are reachable from your network. Read the [production checklist](docs/production.md) before exposing it to the internet or storing sensitive data.
+> **Private by default.** The services only answer on your own computer, and the text of your chats is not written to LiteLLM's logs or usage records. Open WebUI keeps your chat history, as you'd expect. To use the toolkit from other devices, see [Network access](docs/configuration.md#network-access).
+
+> **⚠️ Not ready for the internet as is.** There is no HTTPS and no backup by default. Read the [production checklist](docs/production.md) before exposing it to the internet or storing sensitive data.
