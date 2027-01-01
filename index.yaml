@@ -3,6 +3,39 @@ entries:
   ai-toolkit:
   - annotations:
       artifacthub.io/changes: |
+        - kind: added
+          description: "openwebui.litellmKey connects Open WebUI to LiteLLM automatically with a limited key"
+        - kind: changed
+          description: "Install notes now explain the remaining steps when no model or key is configured"
+        - kind: fixed
+          description: "README install instructions pointed to an OCI registry where the chart is not published"
+      artifacthub.io/license: MIT
+    apiVersion: v2
+    appVersion: 0.5.0
+    created: "2027-01-01T00:07:49.968982581Z"
+    description: Self-hosted AI stack — LiteLLM gateway, n8n automation, and Open
+      WebUI backed by PostgreSQL
+    digest: 60be6d02ef86e832da8334e24df590b241a8c7c1b0b06952126de1b9c96c0e45
+    home: https://github.com/wa91h/local-ai-toolkit
+    keywords:
+    - ai
+    - llm
+    - litellm
+    - n8n
+    - openwebui
+    maintainers:
+    - email: w.ourimi@gmail.com
+      name: wa91h
+      url: https://github.com/wa91h
+    name: ai-toolkit
+    sources:
+    - https://github.com/wa91h/local-ai-toolkit
+    type: application
+    urls:
+    - https://github.com/wa91h/local-ai-toolkit/releases/download/0.5.0/ai-toolkit-0.5.0.tgz
+    version: 0.5.0
+  - annotations:
+      artifacthub.io/changes: |
         - kind: fixed
           description: "Bundled PostgreSQL crashed on startup; it now runs as the unprivileged postgres user (postgresql.podSecurityContext)"
         - kind: fixed
@@ -428,4 +461,4 @@ entries:
     urls:
     - https://github.com/wa91h/local-ai-toolkit/releases/download/0.1.0/ai-toolkit-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-31T23:44:17.397479156Z"
+generated: "2027-01-01T00:07:49.969102936Z"
