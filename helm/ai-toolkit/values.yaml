@@ -28,7 +28,8 @@ timezone: UTC
 # To use an external database (e.g. RDS, Cloud SQL, existing cluster PG):
 #   1. Set postgresql.enabled: false
 #   2. Fill in the externalDatabase section below
-#   The external server must already have "n8n" and "litellm" databases created.
+#   The "n8n" and "litellm" databases are created if missing, so the user needs
+#   permission to create databases (or create both yourself first).
 
 postgresql:
   # Set to false to skip deploying PostgreSQL and use externalDatabase instead.
@@ -131,7 +132,6 @@ externalDatabase:
   username: postgres
   password: ""
   # The admin/default database (used to build the connection URL).
-  # "n8n" and "litellm" databases must already exist on the server.
   database: postgres
 
 # ─── LiteLLM ─────────────────────────────────────────────────────────────────
@@ -397,16 +397,24 @@ externalRedis:
   database: 0
 
 # ─── Open WebUI ──────────────────────────────────────────────────────────────
-# Open WebUI is a ChatGPT-like interface. The chart wires it to LiteLLM via the
-# OpenAI-compatible API — only the host is injected, never an API key. Create a
-# LiteLLM virtual key in the LiteLLM admin UI and add it in Open WebUI under
-# Settings → Connections. The LiteLLM master key is intentionally never given
-# to Open WebUI.
+# Open WebUI is a ChatGPT-like interface. The chart connects it to LiteLLM with
+# its own limited key (openwebui.litellmKey). The LiteLLM master key is
+# intentionally never given to Open WebUI.
 # The chat interface is available at <host>/ after deployment.
 
 openwebui:
   # Set to false to skip deploying Open WebUI (e.g. if you use a different chat frontend).
   enabled: true
+
+  # LiteLLM key for Open WebUI. You choose the value and the chart creates the
+  # key in LiteLLM: it can call models but cannot use the admin API.
+  # Must start with "sk-" and differ from litellm.masterKey. Generate with:
+  #   openssl rand -hex 24 | sed 's/^/sk-/'
+  # Leave empty to create a key in the LiteLLM UI and paste it in Open WebUI
+  # under Settings → Connections.
+  # Open WebUI saves its connection on first start: if it is already running,
+  # paste a new value there as well.
+  litellmKey: ""
 
   image:
     repository: ghcr.io/open-webui/open-webui
