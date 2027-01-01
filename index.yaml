@@ -3,6 +3,39 @@ entries:
   ai-toolkit:
   - annotations:
       artifacthub.io/changes: |
+        - kind: security
+          description: "LiteLLM no longer saves the text of prompts and answers by default (litellm.storePrompts)"
+        - kind: security
+          description: "LiteLLM no longer runs in debug mode, which wrote prompts to the logs (litellm.logLevel)"
+        - kind: fixed
+          description: "LiteLLM restarts when its configuration changes"
+      artifacthub.io/license: MIT
+    apiVersion: v2
+    appVersion: 0.5.1
+    created: "2027-01-01T00:33:30.60666901Z"
+    description: Self-hosted AI stack — LiteLLM gateway, n8n automation, and Open
+      WebUI backed by PostgreSQL
+    digest: cd9c59f6385a002c7f09900831ae9b23566367d6cfbda1a4004f99c9e2f3256f
+    home: https://github.com/wa91h/local-ai-toolkit
+    keywords:
+    - ai
+    - llm
+    - litellm
+    - n8n
+    - openwebui
+    maintainers:
+    - email: w.ourimi@gmail.com
+      name: wa91h
+      url: https://github.com/wa91h
+    name: ai-toolkit
+    sources:
+    - https://github.com/wa91h/local-ai-toolkit
+    type: application
+    urls:
+    - https://github.com/wa91h/local-ai-toolkit/releases/download/0.5.1/ai-toolkit-0.5.1.tgz
+    version: 0.5.1
+  - annotations:
+      artifacthub.io/changes: |
         - kind: added
           description: "openwebui.litellmKey connects Open WebUI to LiteLLM automatically with a limited key"
         - kind: changed
@@ -461,4 +494,4 @@ entries:
     urls:
     - https://github.com/wa91h/local-ai-toolkit/releases/download/0.1.0/ai-toolkit-0.1.0.tgz
     version: 0.1.0
-generated: "2027-01-01T00:07:49.969102936Z"
+generated: "2027-01-01T00:33:30.606815458Z"
