@@ -1,0 +1,33 @@
+# Troubleshooting
+
+Start with `docker compose ps` and `docker compose logs <service>`.
+
+## The chat shows no models
+
+1. Check that LiteLLM has a model: open http://localhost:4000/ui → **Models**.
+2. Refresh the chat page.
+3. If you upgraded from 0.4.x or changed `OPENWEBUI_API_KEY`, Open WebUI still uses its old connection. Open **Settings → Connections**, edit `http://litellm:4000`, and paste `OPENWEBUI_API_KEY` from `.env` as the key.
+
+## Port already in use
+
+Change `LITELLM_PORT`, `N8N_PORT` or `OPENWEBUI_PORT` in `.env`, then run `./setup.sh` again.
+
+## "required variable … is missing a value"
+
+`.env` is missing or incomplete. Run `./setup.sh` to generate the missing values.
+
+## The `openwebui-key` container has exited
+
+That is expected: it creates Open WebUI's LiteLLM key and stops. If Open WebUI did not start, see what went wrong with `docker compose logs openwebui-key`.
+
+## n8n or LiteLLM can't connect to the database
+
+`POSTGRES_USER` and `POSTGRES_PASSWORD` must match the values used when the database was first created. Put the old values back, or [start over](configuration.md#database). Use only letters and digits in the password: LiteLLM receives it inside a URL.
+
+## Models stopped working after changing `LITELLM_SALT_KEY`
+
+That key encrypts the provider keys stored in LiteLLM. Put the old value back, or add your models again.
+
+## A Kubernetes pod is stuck in `Pending`
+
+The cluster probably has no default StorageClass. List them with `kubectl get storageclass`, then set `persistence.storageClass` for each service in your values file.

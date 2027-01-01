@@ -9,7 +9,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - LiteLLM now ships with an empty model registry — no models are pre-configured. Register the providers you want in `config/litellm_config.yaml` or the LiteLLM UI.
 
-## [0.4.1] - Unreleased
+## [0.5.0] - Unreleased
+
+### Added
+- `./setup.sh`: one command that generates all secrets, starts the stack, and connects and tests a first model.
+- Open WebUI is connected to LiteLLM automatically with its own limited key: `OPENWEBUI_API_KEY` in Docker Compose, `openwebui.litellmKey` in Helm.
+- `LITELLM_PORT`, `N8N_PORT` and `OPENWEBUI_PORT` in `.env`.
+- Documentation pages under `docs/`, and a shorter README.
+
+### Changed
+- Docker Compose creates its own network, so `docker network create ai-toolkit` is no longer needed.
+- `.env.dist` no longer contains example keys, and Compose refuses to start while a LiteLLM key is empty. The old example key `sk-******` worked as a real admin key.
+
+### Fixed
+- The chart README pointed to an OCI registry where the chart is not published.
+
+### Upgrading from 0.4.x with Docker Compose
+- Run `./setup.sh`. It keeps your settings and data, and replaces the admin key if it is still the public example value.
+- Open WebUI keeps the connection it was first started with. If the chat shows no models, paste `OPENWEBUI_API_KEY` from `.env` under **Settings → Connections**.
+- If you attached your own containers to the `ai-toolkit` network, attach them to `local-ai-toolkit_default` instead (the prefix is your folder's name). Remove references to `ai-toolkit` from any override file.
+
+## [0.4.1] - 2026-12-31
 
 ### Added
 - `n8n.encryptionKey` Helm value, passed to the main n8n pod and the queue-mode workers. Existing installs that set it must reuse the key n8n already generated.

@@ -22,12 +22,13 @@ curl http://localhost:4000/v1/models -H "Authorization: Bearer $LITELLM_MASTER_K
 
 Edit `docker-compose.yml`. After changes, validate the syntax before opening a PR:
 ```bash
+./setup.sh --no-start
 docker compose config --quiet
 ```
 
 ### Documentation
 
-README and inline comments are in plain Markdown. Keep the troubleshooting section up to date when adding new services or configuration options.
+The README stays short; details go in `docs/`. Keep `docs/troubleshooting.md` up to date when adding new services or configuration options.
 
 ## Pull Request Guidelines
 
