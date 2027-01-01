@@ -1,15 +1,17 @@
 ---
+# App versions are pinned so that an upstream release cannot break the stack.
+# Keep them in step with helm/ai-toolkit/values.yaml.
 services:
   postgres:
     restart: unless-stopped
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     container_name: postgres
     environment:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql
       - ./config/init_db.sh:/docker-entrypoint-initdb.d/init_db.sh
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
@@ -26,7 +28,7 @@ services:
   litellm:
     profiles: [litellm]
     restart: unless-stopped
-    image: docker.litellm.ai/berriai/litellm:main-stable
+    image: &litellm-image docker.litellm.ai/berriai/litellm:v1.116.0
     container_name: litellm
     depends_on:
       postgres:
@@ -58,7 +60,7 @@ services:
   n8n:
     profiles: [n8n]
     restart: unless-stopped
-    image: docker.n8n.io/n8nio/n8n:stable
+    image: docker.n8n.io/n8nio/n8n:3.7.9
     container_name: n8n
     depends_on:
       postgres:
@@ -104,7 +106,7 @@ services:
   openwebui-key:
     profiles: [openwebui]
     restart: "no"
-    image: docker.litellm.ai/berriai/litellm:main-stable
+    image: *litellm-image
     container_name: openwebui-key
     depends_on:
       litellm:
@@ -126,7 +128,7 @@ services:
   openwebui:
     profiles: [openwebui]
     restart: unless-stopped
-    image: ghcr.io/open-webui/open-webui:main
+    image: ghcr.io/open-webui/open-webui:v0.14.3
     container_name: openwebui
     depends_on:
       litellm:

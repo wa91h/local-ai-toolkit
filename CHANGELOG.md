@@ -9,7 +9,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Changed
 - LiteLLM now ships with an empty model registry — no models are pre-configured. Register the providers you want in `config/litellm_config.yaml` or the LiteLLM UI.
 
-## [0.5.1] - Unreleased
+## [0.6.0] - Unreleased
+
+### ⚠️ Breaking
+- PostgreSQL moved from 16 to 19, which cannot read a database created by 0.5.1 or older. Nothing is deleted for you: PostgreSQL refuses to start until you choose.
+  - **Docker Compose:** `./setup.sh` shows the commands to start with a new database, or to stay on 0.5.1.
+  - **Helm:** set `postgresql.image.tag: 16-alpine` to keep your data, or start with a new database as described in `docs/kubernetes.md`.
+  - A new database means setting up LiteLLM models and keys, and n8n, again. Open WebUI chats are kept.
+- External databases are not affected.
+
+### Changed
+- App versions are pinned instead of following the newest build: LiteLLM 1.116.0, n8n 3.7.9, Open WebUI 0.14.3.
+
+### Fixed
+- Helm: data volumes are kept when you uninstall, as the documentation said. They were deleted.
+
+## [0.5.1] - 2027-01-01
 
 ### Security and privacy
 - Docker Compose: the services only answer on your own computer. They were open to the whole network. Set `BIND_ADDRESS=0.0.0.0` in `.env` to allow other devices.
