@@ -11,8 +11,6 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./config/init_db.sh:/docker-entrypoint-initdb.d/init_db.sh
-    networks:
-      - ai-toolkit
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
@@ -34,17 +32,15 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "4000:4000"
+      - "${LITELLM_PORT:-4000}:4000"
     environment:
-      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY}
-      - LITELLM_SALT_KEY=${LITELLM_SALT_KEY}
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY:?is empty in .env - run ./setup.sh to generate it}
+      - LITELLM_SALT_KEY=${LITELLM_SALT_KEY:?is empty in .env - run ./setup.sh to generate it}
       - STORE_MODEL_IN_DB=True
       - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/litellm
     volumes:
       - ./config/litellm_config.yaml:/app/config.yaml
     command: --config /app/config.yaml --detailed_debug
-    networks:
-      - ai-toolkit
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:4000/health/liveliness')\""]
       interval: 30s
@@ -66,7 +62,7 @@ services:
       postgres:
         condition: service_healthy
     ports:
-      - "5678:5678"
+      - "${N8N_PORT:-5678}:5678"
     environment:
       - GENERIC_TIMEZONE=${TZ}
       - TZ=${TZ}
@@ -76,8 +72,8 @@ services:
       - N8N_HOST=localhost
       - N8N_PORT=5678
       - N8N_PROTOCOL=http
-      - N8N_EDITOR_BASE_URL=${N8N_EDITOR_BASE_URL:-http://localhost:5678/}
-      - WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:5678/}
+      - N8N_EDITOR_BASE_URL=${N8N_EDITOR_BASE_URL:-http://localhost:${N8N_PORT:-5678}/}
+      - WEBHOOK_URL=${N8N_WEBHOOK_URL:-http://localhost:${N8N_PORT:-5678}/}
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
       - N8N_RUNNERS_ENABLED=true
       - N8N_SECURE_COOKIE=false
@@ -90,14 +86,35 @@ services:
       - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD}
     volumes:
       - n8n-data:/home/node/.n8n
-    networks:
-      - ai-toolkit
     healthcheck:
       test: ["CMD-SHELL", "wget -qO /dev/null http://localhost:5678/healthz || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 30s
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: '5m'
+        max-file: '1'
+
+  # Creates Open WebUI's own limited LiteLLM key, then exits.
+  openwebui-key:
+    profiles: [openwebui]
+    restart: "no"
+    image: docker.litellm.ai/berriai/litellm:main-stable
+    container_name: openwebui-key
+    depends_on:
+      litellm:
+        condition: service_healthy
+    entrypoint: ["python", "/create_openwebui_key.py"]
+    environment:
+      - LITELLM_URL=http://litellm:4000
+      - LITELLM_MASTER_KEY=${LITELLM_MASTER_KEY}
+      - OPENWEBUI_API_KEY=${OPENWEBUI_API_KEY:-}
+    volumes:
+      # Shared with the Helm chart, which can only read files inside its folder.
+      - ./helm/ai-toolkit/files/create_openwebui_key.py:/create_openwebui_key.py:ro
     logging:
       driver: 'json-file'
       options:
@@ -112,28 +129,24 @@ services:
     depends_on:
       litellm:
         condition: service_healthy
+      openwebui-key:
+        condition: service_completed_successfully
     ports:
-      - "3000:8080"
+      - "${OPENWEBUI_PORT:-3000}:8080"
     environment:
-      # Direct connection to LiteLLM (OpenAI-compatible). Only the host is wired
-      # in — no API key. Create a LiteLLM virtual key in the LiteLLM UI
-      # (http://localhost:4000/ui) and add it under Open WebUI → Settings →
-      # Connections. The LiteLLM master key is intentionally never used here.
+      # Direct connection to LiteLLM (OpenAI-compatible), using the limited key
+      # created by the openwebui-key service. The LiteLLM master key is
+      # intentionally never used here.
       - ENABLE_OPENAI_API=true
       - OPENAI_API_BASE_URL=http://litellm:4000
+      - OPENAI_API_KEY=${OPENWEBUI_API_KEY:-}
     volumes:
       - openwebui-data:/app/backend/data
-    networks:
-      - ai-toolkit
     logging:
       driver: 'json-file'
       options:
         max-size: '5m'
         max-file: '1'
-
-networks:
-  ai-toolkit:
-    external: true
 
 volumes:
   postgres-data:

@@ -15,5 +15,4 @@
 - [ ] `helm lint helm/ai-toolkit` passes locally
 - [ ] `docker compose config` passes locally (if touching `docker-compose.yml`)
 - [ ] `values.yaml` updated and annotated if new Helm parameters are added
-- [ ] `models.md` updated if new models are added
 - [ ] `CHANGELOG.md` updated

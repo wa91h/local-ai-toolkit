@@ -1,7 +1,10 @@
 # Environment
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.dist
+
+# Your own Compose additions
+docker-compose.override.yml
 
 # Helm downloaded dependencies (from helm dep update)
 helm/**/charts/*.tgz
