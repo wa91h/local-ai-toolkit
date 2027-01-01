@@ -3,6 +3,39 @@ entries:
   ai-toolkit:
   - annotations:
       artifacthub.io/changes: |
+        - kind: changed
+          description: "Breaking: PostgreSQL 19 replaces 16 and cannot read the old database. Set postgresql.image.tag to 16-alpine to keep existing data"
+        - kind: changed
+          description: "App versions are pinned: LiteLLM 1.116.0, n8n 3.7.9, Open WebUI 0.14.3"
+        - kind: fixed
+          description: "Data volumes are kept when the release is uninstalled"
+      artifacthub.io/license: MIT
+    apiVersion: v2
+    appVersion: 0.6.0
+    created: "2027-01-01T10:17:31.383672853Z"
+    description: Self-hosted AI stack — LiteLLM gateway, n8n automation, and Open
+      WebUI backed by PostgreSQL
+    digest: fd4ad4391acd995d5168b59263b99e54c3cf33ebbcf9f6a41b90da7c17cf55bf
+    home: https://github.com/wa91h/local-ai-toolkit
+    keywords:
+    - ai
+    - llm
+    - litellm
+    - n8n
+    - openwebui
+    maintainers:
+    - email: w.ourimi@gmail.com
+      name: wa91h
+      url: https://github.com/wa91h
+    name: ai-toolkit
+    sources:
+    - https://github.com/wa91h/local-ai-toolkit
+    type: application
+    urls:
+    - https://github.com/wa91h/local-ai-toolkit/releases/download/0.6.0/ai-toolkit-0.6.0.tgz
+    version: 0.6.0
+  - annotations:
+      artifacthub.io/changes: |
         - kind: security
           description: "LiteLLM no longer saves the text of prompts and answers by default (litellm.storePrompts)"
         - kind: security
@@ -494,4 +527,4 @@ entries:
     urls:
     - https://github.com/wa91h/local-ai-toolkit/releases/download/0.1.0/ai-toolkit-0.1.0.tgz
     version: 0.1.0
-generated: "2027-01-01T00:33:30.606815458Z"
+generated: "2027-01-01T10:17:31.38375004Z"
