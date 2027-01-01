@@ -18,6 +18,42 @@ spec:
         {{- include "ai-toolkit.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: openwebui
     spec:
+      {{- if and .Values.litellm.enabled .Values.openwebui.litellmKey }}
+      initContainers:
+        # Creates Open WebUI's own limited LiteLLM key before it starts. Only
+        # this short-lived container sees the master key.
+        - name: create-litellm-key
+          image: "{{ .Values.litellm.image.repository }}:{{ .Values.litellm.image.tag }}"
+          imagePullPolicy: {{ .Values.litellm.image.pullPolicy }}
+          command: ["python", "/scripts/create_openwebui_key.py"]
+          env:
+            - name: LITELLM_URL
+              value: "http://{{ include "ai-toolkit.fullname" . }}-litellm:{{ .Values.litellm.service.port }}"
+            - name: LITELLM_MASTER_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "ai-toolkit.secretName" . }}
+                  key: litellm-master-key
+            - name: OPENWEBUI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "ai-toolkit.secretName" . }}
+                  key: openwebui-litellm-key
+          volumeMounts:
+            - name: key-script
+              mountPath: /scripts
+          {{- with .Values.litellm.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+      {{- end }}
       containers:
         - name: openwebui
           image: "{{ .Values.openwebui.image.repository }}:{{ .Values.openwebui.image.tag }}"
@@ -28,14 +64,19 @@ spec:
               protocol: TCP
           env:
             {{- if .Values.litellm.enabled }}
-            # Direct connection to LiteLLM (OpenAI-compatible). Only the host is
-            # wired in — no API key. Create a LiteLLM virtual key in the LiteLLM
-            # UI (/ui) and add it under Open WebUI → Settings → Connections.
-            # The LiteLLM master key is intentionally never injected here.
+            # Direct connection to LiteLLM (OpenAI-compatible), using the limited
+            # key above. The LiteLLM master key is intentionally never injected here.
             - name: ENABLE_OPENAI_API
               value: "true"
             - name: OPENAI_API_BASE_URL
               value: "http://{{ include "ai-toolkit.fullname" . }}-litellm:{{ .Values.litellm.service.port }}"
+            {{- if .Values.openwebui.litellmKey }}
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "ai-toolkit.secretName" . }}
+                  key: openwebui-litellm-key
+            {{- end }}
             {{- end }}
             {{- with .Values.openwebui.extraEnv }}
             {{- toYaml . | nindent 12 }}
@@ -68,6 +109,11 @@ spec:
             {{- toYaml . | nindent 12 }}
           {{- end }}
       volumes:
+        {{- if and .Values.litellm.enabled .Values.openwebui.litellmKey }}
+        - name: key-script
+          configMap:
+            name: {{ include "ai-toolkit.fullname" . }}-openwebui-key
+        {{- end }}
         - name: data
           {{- if .Values.openwebui.persistence.enabled }}
           persistentVolumeClaim:

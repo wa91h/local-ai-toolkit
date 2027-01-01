@@ -1,0 +1,12 @@
+{{- if and .Values.openwebui.enabled .Values.litellm.enabled .Values.openwebui.litellmKey }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "ai-toolkit.fullname" . }}-openwebui-key
+  labels:
+    {{- include "ai-toolkit.labels" . | nindent 4 }}
+    app.kubernetes.io/component: openwebui
+data:
+  create_openwebui_key.py: |
+    {{- .Files.Get "files/create_openwebui_key.py" | nindent 4 }}
+{{- end }}

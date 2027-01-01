@@ -38,5 +38,16 @@ Services:
 {{- end }}
 {{- end }}
 
+{{- if and .Values.openwebui.enabled .Values.litellm.enabled (not .Values.openwebui.litellmKey) }}
+
+Open WebUI has no LiteLLM key yet. Create one in the LiteLLM UI and paste it in
+Open WebUI under Settings > Connections, or set openwebui.litellmKey.
+{{- end }}
+{{- if and .Values.litellm.enabled (not .Values.litellm.extraModels) }}
+
+No model is configured yet. Add one in the LiteLLM UI under Models
+(user: admin, password: your litellm.masterKey).
+{{- end }}
+
 Check pod health:
   kubectl get pods -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}

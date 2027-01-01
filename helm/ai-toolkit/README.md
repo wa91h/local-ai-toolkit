@@ -19,17 +19,28 @@ A Helm chart for the **AI Local Toolkit** — a self-hosted AI stack bundling an
 ## Installing the chart
 
 ```bash
-helm install ai-toolkit oci://ghcr.io/wa91h/charts/ai-toolkit \
-  --namespace ai-toolkit --create-namespace \
-  --set litellm.masterKey=sk-... \
-  --set litellm.saltKey=sk-... \
-  --set postgresql.auth.password=...
+helm repo add ai-toolkit https://wa91h.github.io/local-ai-toolkit
+helm repo update
 ```
 
-Or with a values file:
+```yaml
+# my-values.yaml — keep it private, it holds your keys
+litellm:
+  masterKey: sk-...     # admin key and dashboard password
+  saltKey: sk-...       # encrypts stored provider keys, never change it
+
+openwebui:
+  litellmKey: sk-...    # limited key for Open WebUI, created for you
+
+postgresql:
+  auth:
+    password: ...       # letters and digits only
+```
+
+Generate each key with `echo "sk-$(openssl rand -hex 24)"`, using a different one each time.
 
 ```bash
-helm install ai-toolkit oci://ghcr.io/wa91h/charts/ai-toolkit \
+helm install ai-toolkit ai-toolkit/ai-toolkit \
   --namespace ai-toolkit --create-namespace \
   -f my-values.yaml
 ```
@@ -40,6 +51,7 @@ helm install ai-toolkit oci://ghcr.io/wa91h/charts/ai-toolkit \
 
 | Parameter | Description | Default |
 |---|---|---|
+| `timezone` | IANA timezone for n8n schedules | `UTC` |
 | `postgresql.enabled` | Deploy the bundled PostgreSQL instance | `true` |
 | `litellm.enabled` | Deploy LiteLLM | `true` |
 | `n8n.enabled` | Deploy n8n | `true` |
@@ -61,9 +73,7 @@ helm install ai-toolkit oci://ghcr.io/wa91h/charts/ai-toolkit \
 
 | Parameter | Description | Default |
 |---|---|---|
-| `n8n.replicaCount` | Number of replicas | `1` |
 | `n8n.image.tag` | Image tag | `latest` |
-| `n8n.timezone` | IANA timezone for workflow scheduling | `UTC` |
 | `n8n.encryptionKey` | Key encrypting stored credentials (required in queue mode, see below) | `""` |
 | `n8n.queueMode.enabled` | Run executions in separate worker pods (needs Redis) | `false` |
 | `n8n.persistence.enabled` | Enable persistent storage | `true` |
@@ -95,7 +105,7 @@ kubectl exec deploy/ai-toolkit-n8n -n ai-toolkit -- cat /home/node/.n8n/config
 
 | Parameter | Description | Default |
 |---|---|---|
-| `openwebui.replicaCount` | Number of replicas | `1` |
+| `openwebui.litellmKey` | Limited LiteLLM key for Open WebUI, created automatically. Must start with `sk-` | `""` |
 | `openwebui.image.tag` | Image tag | `main` |
 | `openwebui.persistence.enabled` | Enable persistent storage | `true` |
 | `openwebui.persistence.size` | PVC size | `2Gi` |
@@ -130,7 +140,7 @@ externalDatabase:
   database: postgres
 ```
 
-The external server must already have `n8n` and `litellm` databases created.
+The chart creates the `n8n` and `litellm` databases if they are missing, so this user must be allowed to create databases. Otherwise create both first.
 
 ### Ingress
 
@@ -155,26 +165,27 @@ ingress:
 ## Accessing services without Ingress
 
 ```bash
-kubectl port-forward svc/ai-toolkit-litellm 4000:4000
-kubectl port-forward svc/ai-toolkit-n8n 5678:5678
-kubectl port-forward svc/ai-toolkit-openwebui 3000:8080
+kubectl port-forward -n ai-toolkit svc/ai-toolkit-litellm 4000:4000
+kubectl port-forward -n ai-toolkit svc/ai-toolkit-n8n 5678:5678
+kubectl port-forward -n ai-toolkit svc/ai-toolkit-openwebui 3000:8080
 ```
 
 ## Upgrading
 
 ```bash
-helm upgrade ai-toolkit oci://ghcr.io/wa91h/charts/ai-toolkit -f my-values.yaml
+helm repo update
+helm upgrade ai-toolkit ai-toolkit/ai-toolkit -n ai-toolkit -f my-values.yaml
 ```
 
 ## Uninstalling
 
 ```bash
-helm uninstall ai-toolkit
+helm uninstall ai-toolkit -n ai-toolkit
 ```
 
 > PersistentVolumeClaims are **not** deleted automatically. Remove them manually if you want to purge all data:
 > ```bash
-> kubectl delete pvc -l app.kubernetes.io/instance=ai-toolkit
+> kubectl delete pvc -n ai-toolkit -l app.kubernetes.io/instance=ai-toolkit
 > ```
 
 ## Models
