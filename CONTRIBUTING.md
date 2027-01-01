@@ -26,6 +26,10 @@ Edit `docker-compose.yml`. After changes, validate the syntax before opening a P
 docker compose config --quiet
 ```
 
+### Updating app versions
+
+Versions are pinned in two places that must match: `docker-compose.yml` and `helm/ai-toolkit/values.yaml`. Use stable releases only, run a full setup with the new versions, and list them in the changelog.
+
 ### Documentation
 
 The README stays short; details go in `docs/`. Keep `docs/troubleshooting.md` up to date when adding new services or configuration options.

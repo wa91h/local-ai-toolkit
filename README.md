@@ -34,6 +34,14 @@ Open http://localhost:3000, create your account, and start chatting. The first a
 
 Stop with `docker compose down`, start again with `docker compose up -d`. Your data is kept.
 
+## Update
+
+```bash
+git pull
+./setup.sh
+```
+Your settings and data are kept, unless the [changelog](CHANGELOG.md) says otherwise. Check it first.
+
 ## Add more models
 
 Open http://localhost:4000/ui and log in as `admin`. The password is `LITELLM_MASTER_KEY` in your `.env` file. Models you add under **Models** appear in the chat; refresh the page if needed.

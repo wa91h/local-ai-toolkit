@@ -32,6 +32,10 @@ That is expected: it creates Open WebUI's LiteLLM key and stops. If Open WebUI d
 
 `POSTGRES_USER` and `POSTGRES_PASSWORD` must match the values used when the database was first created. Put the old values back, or [start over](configuration.md#database). Use only letters and digits in the password: LiteLLM receives it inside a URL.
 
+## "Your database comes from version 0.5.1 or older"
+
+Version 0.6.0 moved from PostgreSQL 16 to 19, which cannot read the old data. Setup shows the commands to start with a new database, or to stay on 0.5.1. If you ran `docker compose up -d` directly, PostgreSQL stops with a message about existing data: run `./setup.sh` to see the same options.
+
 ## Models stopped working after changing `LITELLM_SALT_KEY`
 
 That key encrypts the provider keys stored in LiteLLM. Put the old value back, or add your models again.

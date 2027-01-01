@@ -61,7 +61,21 @@ If you disable LiteLLM but keep Open WebUI, point it at your own endpoint by set
 helm repo update
 helm upgrade ai-toolkit ai-toolkit/ai-toolkit -n ai-toolkit -f my-values.yaml
 ```
-Read the [changelog](../CHANGELOG.md) first. If Open WebUI was already running before you set `openwebui.litellmKey`, paste that key in Open WebUI under **Settings → Connections** too, because it keeps the connection it first started with.
+Read the [changelog](../CHANGELOG.md) first.
+
+**From 0.5.1 or older:** the bundled database moved from PostgreSQL 16 to 19, which cannot read the old data. To keep your data, stay on PostgreSQL 16:
+```yaml
+postgresql:
+  image:
+    tag: 16-alpine
+```
+To start with a new database instead, delete the old one. This deletes your LiteLLM models, keys and usage, and your n8n account, workflows and credentials:
+```bash
+kubectl delete -n ai-toolkit deploy/ai-toolkit-postgresql pvc/ai-toolkit-postgresql
+helm upgrade ai-toolkit ai-toolkit/ai-toolkit -n ai-toolkit -f my-values.yaml
+```
+
+**Open WebUI key:** if Open WebUI was already running before you set `openwebui.litellmKey`, paste that key in Open WebUI under **Settings → Connections** too, because it keeps the connection it first started with.
 
 ## Uninstall
 

@@ -157,13 +157,31 @@ LITELLM_URL="http://$HOST:$(port LITELLM_PORT 4000)"
 N8N_URL="http://$HOST:$(port N8N_PORT 5678)"
 OPENWEBUI_URL="http://$HOST:$(port OPENWEBUI_PORT 3000)"
 
-# ── 3. Start ─────────────────────────────────────────────────────────────────
+project=$(docker compose config 2> /dev/null | sed -n 's/^name: //p')
 
 # Open WebUI saves its connection on first start and ignores .env afterwards.
 paste_key=false
 if $new_openwebui_key && enabled openwebui; then
-  project=$(docker compose config 2> /dev/null | sed -n 's/^name: //p')
   if docker volume inspect "${project}_openwebui-data" > /dev/null 2>&1; then paste_key=true; fi
+fi
+
+# ── 3. Start ─────────────────────────────────────────────────────────────────
+
+# PostgreSQL cannot read data created by another major version. Up to 0.5.1 the
+# database was PostgreSQL 16 and lived at the top of its volume.
+volume="${project}_postgres-data"
+if docker volume inspect "$volume" > /dev/null 2>&1 &&
+  docker run --rm -v "$volume:/v:ro" --entrypoint sh postgres:19-alpine \
+    -c '[ -s /v/PG_VERSION ] && [ ! -s /v/19/docker/PG_VERSION ]'; then
+  die "Your database comes from version 0.5.1 or older, which this version cannot read.
+  Nothing was changed. You can either:
+  - Start with a new database. This deletes your LiteLLM models, keys and usage, and
+    your n8n account, workflows and credentials. Open WebUI chats are kept:
+      docker compose down
+      docker volume rm $volume
+      ./setup.sh
+  - Or keep your data by staying on 0.5.1:
+      git checkout 0.5.1"
 fi
 
 say "Starting services (the first run downloads several GB)"

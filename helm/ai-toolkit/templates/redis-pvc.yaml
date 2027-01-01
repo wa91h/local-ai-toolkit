@@ -6,6 +6,9 @@ metadata:
   labels:
     {{- include "ai-toolkit.labels" . | nindent 4 }}
     app.kubernetes.io/component: redis
+  annotations:
+    # Keep the data when the release is uninstalled.
+    helm.sh/resource-policy: keep
 spec:
   accessModes:
     {{- toYaml .Values.redis.persistence.accessModes | nindent 4 }}

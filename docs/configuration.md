@@ -41,6 +41,18 @@ BIND_ADDRESS=0.0.0.0
 ```
 There is no HTTPS by default, so passwords and chats then cross your network unencrypted. Create your Open WebUI and n8n accounts first: each gives the admin role to its first visitor.
 
+## App versions
+
+LiteLLM, n8n and Open WebUI are pinned to versions tested together, so an update on their side cannot break your setup. New releases of this project bring newer versions: see [Update](../README.md#update).
+
+To run another version, set it in `docker-compose.override.yml`, then run `docker compose up -d`:
+```yaml
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:<version>
+```
+Going back to an older version may not work once an app has updated its database.
+
 ## Ports
 
 Change `LITELLM_PORT`, `N8N_PORT` or `OPENWEBUI_PORT` in `.env`.
@@ -115,7 +127,7 @@ docker network connect local-ai-toolkit_default <container>
 
 ## Database
 
-One PostgreSQL 16 instance holds two databases, `n8n` and `litellm`, created by `config/init_db.sh` on first start.
+One PostgreSQL 19 instance holds two databases, `n8n` and `litellm`, created by `config/init_db.sh` on first start.
 
 To delete **all data** (chats, workflows, models, keys) and start over:
 ```bash

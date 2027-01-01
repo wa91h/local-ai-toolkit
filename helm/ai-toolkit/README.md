@@ -67,7 +67,7 @@ helm install ai-toolkit ai-toolkit/ai-toolkit \
 | `litellm.extraEnv` | Extra env vars for the LiteLLM container (e.g. provider API keys) | `[]` |
 | `litellm.logLevel` | `INFO`, `DEBUG` or `ERROR`. `DEBUG` also logs prompts | `INFO` |
 | `litellm.storePrompts` | Save the text of prompts and answers in PostgreSQL | `false` |
-| `litellm.image.tag` | Image tag | `main-stable` |
+| `litellm.image.tag` | Image tag | `v1.116.0` |
 | `litellm.resources` | CPU/memory resource requests and limits | see values.yaml |
 | `litellm.service.port` | Service port | `4000` |
 
@@ -75,7 +75,7 @@ helm install ai-toolkit ai-toolkit/ai-toolkit \
 
 | Parameter | Description | Default |
 |---|---|---|
-| `n8n.image.tag` | Image tag | `latest` |
+| `n8n.image.tag` | Image tag | `3.7.9` |
 | `n8n.encryptionKey` | Key encrypting stored credentials (required in queue mode, see below) | `""` |
 | `n8n.queueMode.enabled` | Run executions in separate worker pods (needs Redis) | `false` |
 | `n8n.persistence.enabled` | Enable persistent storage | `true` |
@@ -108,7 +108,7 @@ kubectl exec deploy/ai-toolkit-n8n -n ai-toolkit -- cat /home/node/.n8n/config
 | Parameter | Description | Default |
 |---|---|---|
 | `openwebui.litellmKey` | Limited LiteLLM key for Open WebUI, created automatically. Must start with `sk-` | `""` |
-| `openwebui.image.tag` | Image tag | `main` |
+| `openwebui.image.tag` | Image tag | `v0.14.3` |
 | `openwebui.persistence.enabled` | Enable persistent storage | `true` |
 | `openwebui.persistence.size` | PVC size | `2Gi` |
 | `openwebui.resources` | CPU/memory resource requests and limits | see values.yaml |
@@ -121,7 +121,7 @@ kubectl exec deploy/ai-toolkit-n8n -n ai-toolkit -- cat /home/node/.n8n/config
 | `postgresql.auth.database` | Default database name | `postgres` |
 | `postgresql.auth.username` | Database username | `postgres` |
 | `postgresql.auth.password` | Database password (required) | `""` |
-| `postgresql.image.tag` | PostgreSQL image tag | `16-alpine` |
+| `postgresql.image.tag` | PostgreSQL image tag. Set `16-alpine` to keep a database from chart 0.5.1 or older | `19-alpine` |
 | `postgresql.podSecurityContext` | Pod security settings. UID/GID 70 is for Alpine images; use 999 with Debian-based tags | see values.yaml |
 | `postgresql.persistence.enabled` | Enable persistent storage | `true` |
 | `postgresql.persistence.size` | PVC size | `5Gi` |
